@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>営業秘書アシスト — プロトタイプ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: #f5f5f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page-label {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .phone-frame {
+    width: 340px;
+    background: #fafaf8;
+    border-radius: 32px;
+    border: 1px solid #e0ddd6;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+
+  .status-bar {
+    background: #fff;
+    padding: 10px 20px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #888;
+    font-weight: 500;
+  }
+
+  .app-header {
+    background: #fff;
+    border-bottom: 0.5px solid #eee;
+    padding: 10px 16px 12px;
+  }
+
+  .app-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .screen { display: none; background: #f5f5f0; min-height: 500px; }
+  .screen.active { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    color: #aaa;
+    padding: 12px 16px 6px;
+    font-weight: 500;
+  }
+
+  .schedule-card {
+    margin: 0 12px 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #eee;
+    padding: 12px 14px;
+  }
+
+  .schedule-time { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+
+  .schedule-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+
+  .schedule-client {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #1a6fb5;
+    background: #e8f2fb;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .task-card {
+    margin: 0 12px 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #eee;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .task-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #E24B4A;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .task-name { font-size: 13px; font-weight: 500; color: #1a1a1a; margin-bottom: 2px; }
+  .task-meta { font-size: 11px; color: #aaa; }
+
+  .mic-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 16px 12px;
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #eee;
+    padding: 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .mic-button:hover { background: #f5f5f0; }
+
+  .mic-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #e8f2fb;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .mic-circle i { font-size: 24px; color: #1a6fb5; }
+  .mic-label { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+  .mic-sub { font-size: 11px; color: #aaa; }
+
+  .bottom-nav {
+    background: #fff;
+    border-top: 0.5px solid #eee;
+    display: flex;
+    padding: 8px 0 16px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .nav-item i { font-size: 20px; color: #bbb; }
+  .nav-item.active i { color: #1a6fb5; }
+  .nav-label { font-size: 9px; color: #bbb; }
+  .nav-item.active .nav-label { color: #1a6fb5; }
+
+  .search-box {
+    margin: 12px 12px 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #eee;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .search-box i { font-size: 16px; color: #bbb; }
+
+  .search-input {
+    border: none;
+    background: none;
+    font-size: 14px;
+    color: #1a1a1a;
+    outline: none;
+    flex: 1;
+    font-family: inherit;
+  }
+
+  .search-input::placeholder { color: #bbb; }
+
+  .client-card {
+    margin: 0 12px 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #eee;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.1s;
+  }
+
+  .client-card:hover { background: #f5f5f0; }
+
+  .client-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #e8f2fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a6fb5;
+    flex-shrink: 0;
+  }
+
+  .client-info { flex: 1; }
+  .client-name { font-size: 14px; font-weight: 500; color: #1a1a1a; margin-bottom: 2px; }
+  .client-meta { font-size: 11px; color: #aaa; }
+
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+  .badge-existing { background: #eaf3de; color: #3b6d11; }
+  .badge-prospect { background: #faeeda; color: #854f0b; }
+  .badge-intro { background: #e8f2fb; color: #1a6fb5; }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: #1a6fb5;
+    cursor: pointer;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 0.5px solid #eee;
+  }
+
+  .voice-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    min-height: 480px;
+  }
+
+  .voice-status { font-size: 13px; color: #666; margin-bottom: 24px; }
+
+  .voice-mic-big {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: #e8f2fb;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .voice-mic-big:active { transform: scale(0.95); }
+  .voice-mic-big i { font-size: 36px; color: #1a6fb5; }
+
+  .voice-hint { font-size: 12px; color: #aaa; text-align: center; margin-bottom: 24px; line-height: 1.7; }
+
+  .transcript-box {
+    width: 100%;
+    background: #fff;
+    border: 0.5px solid #eee;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    min-height: 60px;
+  }
+
+  .transcript-label { font-size: 10px; color: #aaa; margin-bottom: 4px; }
+  .transcript-text { font-size: 14px; color: #1a1a1a; }
+
+  .candidate-section { width: 100%; }
+  .candidate-label { font-size: 11px; color: #aaa; margin-bottom: 8px; }
+
+  .candidate-item {
+    background: #fff;
+    border: 0.5px solid #eee;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.1s;
+  }
+
+  .candidate-item:hover { border-color: #1a6fb5; }
+
+  .mini-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #e8f2fb;
+    color: #1a6fb5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0;
+  }
+
+  .proto-note {
+    margin-top: 1.5rem;
+    font-size: 11px;
+    color: #bbb;
+    text-align: center;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<p class="page-label">プロトタイプ — 営業秘書アシスト</p>
+
+<div class="phone-frame">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span><i class="ti ti-wifi"></i> <i class="ti ti-battery"></i></span>
+  </div>
+
+  <div class="app-header">
+    <div class="app-name">営業秘書アシスト</div>
+  </div>
+
+  <!-- ホーム画面 -->
+  <div id="screen-home" class="screen active">
+    <div class="section-label">今日の予定 — 6/19（木）</div>
+
+    <div class="schedule-card">
+      <div class="schedule-time">10:00 〜 11:00</div>
+      <div class="schedule-title">新規面談</div>
+      <div class="schedule-client"><i class="ti ti-user" style="font-size:11px"></i> 山田 太郎さん</div>
+    </div>
+
+    <div class="schedule-card">
+      <div class="schedule-time">14:30 〜 15:30</div>
+      <div class="schedule-title">保険プラン説明</div>
+      <div class="schedule-client"><i class="ti ti-user" style="font-size:11px"></i> 佐藤 花子さん</div>
+    </div>
+
+    <div class="section-label">未対応メモ</div>
+
+    <div class="task-card">
+      <div class="task-dot"></div>
+      <div>
+        <div class="task-name">田中さんに資料送付</div>
+        <div class="task-meta">期限：今日</div>
+      </div>
+    </div>
+
+    <div class="task-card">
+      <div class="task-dot"></div>
+      <div>
+        <div class="task-name">鈴木さん次回日程を確認</div>
+        <div class="task-meta">期限：6/21</div>
+      </div>
+    </div>
+
+    <div class="mic-button" onclick="showScreen('voice')">
+      <div class="mic-circle">
+        <i class="ti ti-microphone"></i>
+      </div>
+      <div class="mic-label">音声で入力する</div>
+      <div class="mic-sub">予定登録・メモ・顧客検索</div>
+    </div>
+  </div>
+
+  <!-- 顧客画面 -->
+  <div id="screen-clients" class="screen">
+    <div class="search-box">
+      <i class="ti ti-search"></i>
+      <input class="search-input" id="client-search" placeholder="名前・会社名で検索" oninput="filterClients(this.value)" />
+    </div>
+    <div id="client-list"></div>
+  </div>
+
+  <!-- 音声入力画面 -->
+  <div id="screen-voice" class="screen">
+    <div class="back-btn" onclick="showScreen('home')">
+      <i class="ti ti-arrow-left"></i> 戻る
+    </div>
+    <div class="voice-screen">
+      <div class="voice-status" id="voice-status">マイクをタップして話しかけてください</div>
+      <div class="voice-mic-big" onclick="startVoice()">
+        <i class="ti ti-microphone"></i>
+      </div>
+      <div class="voice-hint">例：「山田さんと明日14時打ち合わせ」<br>「佐藤さんに資料送付、明後日まで」</div>
+      <div class="transcript-box">
+        <div class="transcript-label">聞き取り内容</div>
+        <div class="transcript-text" id="transcript-text">—</div>
+      </div>
+      <div class="candidate-section" id="candidates" style="display:none">
+        <div class="candidate-label">「山田」さんの候補 — 選んでください</div>
+        <div class="candidate-item">
+          <div class="mini-avatar">山田</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#1a1a1a">山田 太郎</div>
+            <div style="font-size:11px;color:#aaa">〇〇生命 · 既存</div>
+          </div>
+        </div>
+        <div class="candidate-item">
+          <div class="mini-avatar">山田</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#1a1a1a">山田 花子</div>
+            <div style="font-size:11px;color:#aaa">△△商事 · 紹介</div>
+          </div>
+        </div>
+        <div class="candidate-item" style="border-style:dashed">
+          <i class="ti ti-edit" style="font-size:16px;color:#bbb"></i>
+          <div style="font-size:13px;color:#888">手動で入力する</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <i class="ti ti-home"></i>
+      <span class="nav-label">ホーム</span>
+    </div>
+    <div class="nav-item" id="nav-clients" onclick="showScreen('clients')">
+      <i class="ti ti-users"></i>
+      <span class="nav-label">顧客</span>
+    </div>
+    <div class="nav-item" id="nav-calendar" onclick="showScreen('home')">
+      <i class="ti ti-calendar"></i>
+      <span class="nav-label">カレンダー</span>
+    </div>
+    <div class="nav-item" id="nav-tasks" onclick="showScreen('home')">
+      <i class="ti ti-check"></i>
+      <span class="nav-label">タスク</span>
+    </div>
+  </div>
+</div>
+
+<p class="proto-note">このページはUIプロトタイプです。<br>データはダミーです。</p>
+
+<script>
+const clients = [
+  { name: '山田 太郎', yomi: 'やまだたろう', company: '〇〇生命', badge: '既存', cls: 'badge-existing', last: '6/15' },
+  { name: '山田 花子', yomi: 'やまだはなこ', company: '△△商事', badge: '紹介', cls: 'badge-intro', last: '6/10' },
+  { name: '佐藤 次郎', yomi: 'さとうじろう', company: '個人', badge: '見込み', cls: 'badge-prospect', last: '6/8' },
+  { name: '鈴木 一郎', yomi: 'すずきいちろう', company: '□□株式会社', badge: '既存', cls: 'badge-existing', last: '5/30' },
+  { name: '田中 美咲', yomi: 'たなかみさき', company: '個人', badge: '見込み', cls: 'badge-prospect', last: '5/25' },
+];
+
+function renderClients(list) {
+  document.getElementById('client-list').innerHTML = list.map(c => {
+    const initials = c.name.replace(' ', '').slice(0, 2);
+    return `<div class="client-card">
+      <div class="client-avatar">${initials}</div>
+      <div class="client-info">
+        <div class="client-name">${c.name}</div>
+        <div class="client-meta">${c.company} · 最終接触：${c.last}</div>
+      </div>
+      <span class="badge ${c.cls}">${c.badge}</span>
+    </div>`;
+  }).join('');
+}
+
+function filterClients(q) {
+  const v = q.trim().toLowerCase();
+  const filtered = v ? clients.filter(c =>
+    c.name.includes(q) || c.yomi.includes(v) || c.company.includes(q)
+  ) : clients;
+  renderClients(filtered);
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { home: 'nav-home', clients: 'nav-clients' };
+  if (navMap[name]) document.getElementById(navMap[name]).classList.add('active');
+  if (name === 'clients') renderClients(clients);
+}
+
+let voiceStep = 0;
+const steps = [
+  { status: '聞き取り中…', transcript: '山田さんと明日14時 打ち合わせ', show: false },
+  { status: '「山田」さんを検索中…', transcript: '山田さんと明日14時 打ち合わせ', show: false },
+  { status: '候補が見つかりました', transcript: '山田さんと明日14時 打ち合わせ', show: true },
+];
+
+function startVoice() {
+  voiceStep = 0;
+  document.getElementById('candidates').style.display = 'none';
+  document.getElementById('voice-status').textContent = '聞き取り中…';
+  runStep();
+}
+
+function runStep() {
+  if (voiceStep >= steps.length) return;
+  const s = steps[voiceStep];
+  document.getElementById('voice-status').textContent = s.status;
+  document.getElementById('transcript-text').textContent = s.transcript;
+  if (s.show) document.getElementById('candidates').style.display = 'block';
+  voiceStep++;
+  if (voiceStep < steps.length) setTimeout(runStep, 900);
+}
+</script>
+</body>
+</html>
